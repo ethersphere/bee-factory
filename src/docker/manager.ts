@@ -322,6 +322,10 @@ async function beeSupportsFlag(image: string, flag: string): Promise<boolean> {
   return flags.has(flag);
 }
 
+async function fullNodeFlag(image: string): Promise<string> {
+  return (await beeSupportsFlag(image, '--node-mode')) ? '--node-mode=full' : '--full-node';
+}
+
 async function buildBeeCmd(
   config: NodeConfig,
   contractAddresses: ContractAddresses,
@@ -331,7 +335,7 @@ async function buildBeeCmd(
 ): Promise<string[]> {
   const cmd: string[] = [
     'start',
-    '--full-node',
+    await fullNodeFlag(image),
     `--api-addr=:${config.apiPort}`,
     `--p2p-addr=:${config.p2pPort}`,
     `--blockchain-rpc-endpoint=http://anvil:${ANVIL_PORT}`,
