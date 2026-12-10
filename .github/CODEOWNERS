@@ -1,6 +1,9 @@
-* @slapec93 @Cafe137 @darkobas2 @crtahlin
+# Default owners
+*             @slapec93 @Cafe137
 
-# Workflows, release configuration and packaging
-/.github/                      @ethersphere/release-reviewers
-/release-please-config.json    @ethersphere/release-reviewers
+# CI, release and build files: release reviewers or this repo's owners
+/.github/     @ethersphere/release-reviewers @slapec93 @Cafe137
+/CODEOWNERS   @ethersphere/release-reviewers @slapec93 @Cafe137
+Dockerfile*   @ethersphere/release-reviewers @slapec93 @Cafe137
+/release-please-config.json @ethersphere/release-reviewers
 /.release-please-manifest.json @ethersphere/release-reviewers
