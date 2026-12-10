@@ -323,6 +323,10 @@ async function beeSupportsFlag(image: string, flag: string): Promise<boolean> {
   return flags.has(flag);
 }
 
+async function fullNodeFlag(image: string): Promise<string> {
+  return (await beeSupportsFlag(image, '--node-mode')) ? '--node-mode=full' : '--full-node';
+}
+
 async function buildBeeCmd(
   config: NodeConfig,
   contractAddresses: ContractAddresses,
@@ -332,7 +336,7 @@ async function buildBeeCmd(
 ): Promise<string[]> {
   const cmd: string[] = [
     'start',
-    '--full-node',
+    await fullNodeFlag(image),
     `--api-addr=:${config.apiPort}`,
     `--p2p-addr=:${config.p2pPort}`,
     `--blockchain-rpc-endpoint=http://anvil:${ANVIL_PORT}`,
@@ -612,6 +616,56 @@ export async function waitForRchashReady(apiPort: number, timeoutMs: number): Pr
   throw new Error(
     `Timed out waiting for rchash to become ready on port ${apiPort} (${timeoutMs}ms). Last: ${lastError}`
   );
+}
+
+async function anvilRpc(anvilPort: number, method: string, params: unknown[]): Promise<unknown> {
+  const res = await fetch(`http://localhost:${anvilPort}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', method, params, id: 1 }),
+  });
+  const body = (await res.json()) as { result?: unknown; error?: { message: string } };
+  if (body.error) throw new Error(`Anvil RPC ${method}: ${body.error.message}`);
+  return body.result;
+}
+
+export async function getAnvilBlockNumber(anvilPort: number): Promise<number> {
+  return Number(await anvilRpc(anvilPort, 'eth_blockNumber', []));
+}
+
+export async function mineRedistributionRound(anvilPort: number): Promise<number> {
+  await anvilRpc(anvilPort, 'anvil_mine', ['0xa0']); // 160 blocks > 1 round
+  return getAnvilBlockNumber(anvilPort);
+}
+
+// Bee's postage listener tails the head by 4 blocks and rounds down to multiples of 5.
+const LISTENER_LAG_BLOCKS = 8;
+
+// A same-timestamp burst makes Bee overshoot the head once; batches bought in skipped blocks are lost.
+export async function waitForListenersPastBurst(
+  anvilPort: number,
+  nodes: { name: string; apiPort: number }[],
+  burstEnd: number,
+  timeoutMs: number
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastState = 'no response';
+
+  while (Date.now() < deadline) {
+    try {
+      const head = await getAnvilBlockNumber(anvilPort);
+      const synced = await Promise.all(
+        nodes.map(async (node) => Number((await httpGetJson(`http://localhost:${node.apiPort}/chainstate`)).block))
+      );
+      if (synced.every((block) => block >= burstEnd - LISTENER_LAG_BLOCKS && block < head)) return;
+      lastState = `chain head ${head}, synced blocks: ` + nodes.map((node, i) => `${node.name}=${synced[i]}`).join(', ');
+    } catch (err) {
+      lastState = err instanceof Error ? err.message : String(err);
+    }
+    await sleep(1000);
+  }
+
+  throw new Error(`Timed out waiting for postage listeners to settle after block ${burstEnd} (${timeoutMs}ms). Last: ${lastState}`);
 }
 
 /** Returns true if the server replies with any HTTP status (even 4xx). */
