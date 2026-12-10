@@ -12,7 +12,7 @@ export async function generateTraffic(): Promise<void> {
 
     await waitForSpecificPeer(BEE_NODES[1].apiPort, BEE_NODES[2].apiPort, PEER_WAIT_TIMEOUT_MS);
 
-    const batchId = await uploaderBee.buyStorage(Size.fromGigabytes(1), Duration.fromWeeks(2), undefined, REQUEST_OPTIONS);
+    const batchId = await uploaderBee.storage.buy(Size.fromGigabytes(1), Duration.fromWeeks(2), undefined, REQUEST_OPTIONS);
 
     while (true) {
       const claimableChequeCount = await getClaimableChequeNumber(chequeMonitorBee);
@@ -42,12 +42,12 @@ async function waitForSpecificPeer(uploaderPort: number, peerPort: number, timeo
   const uploaderBee = new Bee(`http://localhost:${uploaderPort}`);
   const peerBee = new Bee(`http://localhost:${peerPort}`);
 
-  const { overlay } = await peerBee.getNodeAddresses(REQUEST_OPTIONS);
+  const { overlay } = await peerBee.connectivity.getNodeAddresses(REQUEST_OPTIONS);
   const overlayHex = overlay.toHex();
 
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const peers = await uploaderBee.getPeers(REQUEST_OPTIONS);
+    const peers = await uploaderBee.connectivity.getPeers(REQUEST_OPTIONS);
     if (peers.some(p => p.address === overlayHex)) return;
     await new Promise(r => setTimeout(r, 2_000));
   }
@@ -55,7 +55,7 @@ async function waitForSpecificPeer(uploaderPort: number, peerPort: number, timeo
 }
 
 async function getClaimableChequeNumber(bee: Bee): Promise<number> {
-  const { lastcheques } = await bee.getLastCheques(REQUEST_OPTIONS);
+  const { lastcheques } = await bee.cheque.getAllLatest(REQUEST_OPTIONS);
   let count = 0;
 
   for (const cheque of lastcheques) {
@@ -69,5 +69,5 @@ async function getClaimableChequeNumber(bee: Bee): Promise<number> {
 }
 
 async function uploadRandomData(bee: Bee, batchId: BatchId): Promise<void> {
-  await bee.uploadData(batchId, crypto.getRandomValues(new Uint8Array(4096)), undefined, REQUEST_OPTIONS);
+  await bee.data.upload(batchId, crypto.getRandomValues(new Uint8Array(4096)), undefined, REQUEST_OPTIONS);
 }

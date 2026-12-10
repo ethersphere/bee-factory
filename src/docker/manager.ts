@@ -632,7 +632,8 @@ export async function getAnvilBlockNumber(): Promise<number> {
 }
 
 export async function mineRedistributionRound(): Promise<number> {
-  await anvilRpc('anvil_mine', ['0xa0']); // 160 blocks > 1 round
+  // 160 blocks > 1 round; interval 0 keeps one timestamp, as anvil >= 1.10 otherwise adds 1s per block.
+  await anvilRpc('anvil_mine', ['0xa0', '0x0']);
   return getAnvilBlockNumber();
 }
 
