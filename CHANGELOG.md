@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/ethersphere/bee-factory/compare/bee-factory-v1.1.2...bee-factory-v1.2.0) (2026-12-10)
+
+
+### Features
+
+* change node type flag ([#333](https://github.com/ethersphere/bee-factory/issues/333)) ([3f86d7e](https://github.com/ethersphere/bee-factory/commit/3f86d7e6c9de7f87092785d130ab895214e07f85))
+
+
+### Bug Fixes
+
+* mine redistribution burst at a single timestamp ([#336](https://github.com/ethersphere/bee-factory/issues/336)) ([22c54ee](https://github.com/ethersphere/bee-factory/commit/22c54ee9eddba9757fa1e204ae73e4e3291b14c0))
+* wait for nodes to settle after mining a redistribution round ([#332](https://github.com/ethersphere/bee-factory/issues/332)) ([c4950a5](https://github.com/ethersphere/bee-factory/commit/c4950a58b4224f26f910b89da779fe865aa58013))
+
 ## [1.1.2](https://github.com/ethersphere/bee-factory/compare/bee-factory-v1.1.1...bee-factory-v1.1.2) (2026-08-26)
 
 
