@@ -28,12 +28,12 @@
     "yargs": "^17.7.2"
   },
   "devDependencies": {
-    "@openzeppelin/contracts": "4.8.2",
+    "@openzeppelin/contracts": "4.9.6",
     "@openzeppelin/contracts-v3": "npm:@openzeppelin/contracts@^3.4.2",
     "@types/dockerode": "^3.3.28",
     "@types/node": "^20.11.30",
     "@types/yargs": "^17.0.32",
-    "hardhat": "^2.22.2",
+    "hardhat": "^3.25.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.5"
   },
