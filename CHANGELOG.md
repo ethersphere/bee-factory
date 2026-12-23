@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/ethersphere/bee-factory/compare/bee-factory-v1.2.0...bee-factory-v1.3.0) (2026-12-23)
+
+
+### Features
+
+* add port offset for running next to an existing Bee node ([#331](https://github.com/ethersphere/bee-factory/issues/331)) ([8ddfd11](https://github.com/ethersphere/bee-factory/commit/8ddfd11eb12996f0da0815222f406c82fa339a4f))
+
 ## [1.2.0](https://github.com/ethersphere/bee-factory/compare/bee-factory-v1.1.2...bee-factory-v1.2.0) (2026-12-10)
 
 
